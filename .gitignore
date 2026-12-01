@@ -1,0 +1,11 @@
+.env
+datos_raw/
+datos_procesados/
+mapas/
+backups/
+logs/
+__pycache__/
+*.pyc
+*.dump
+*.backup
+.venv/

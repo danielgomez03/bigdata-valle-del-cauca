@@ -1,0 +1,547 @@
+<meta charset="utf-8">
+<title>Ficha Municipal — Big Data Valle del Cauca</title>
+<style>
+  .viz-root{
+    color-scheme: light;
+    --surface-1:#fcfcfb; --page:#f9f9f7;
+    --ink-1:#0b0b0b; --ink-2:#52514e; --ink-3:#898781;
+    --grid:#e1e0d9; --axis:#c3c2b7; --border:rgba(11,11,11,.10);
+    --s1:#2a78d6; --s2:#1baf7a; --s3:#eda100; --s4:#008300;
+    --s5:#4a3aa7; --s6:#e34948; --s7:#e87ba4; --s8:#eb6834;
+    --seq-100:#cde2fb; --seq-200:#9ec5f4; --seq-250:#86b6ef; --seq-300:#6da7ec;
+    --seq-350:#5598e7; --seq-400:#3987e5; --seq-450:#2a78d6; --seq-500:#256abf;
+    --seq-550:#1c5cab; --seq-600:#184f95; --seq-650:#104281; --seq-700:#0d366b;
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    background: var(--page); color: var(--ink-1);
+    margin:0; padding:0;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:where(:not([data-theme="light"])) .viz-root{
+      color-scheme: dark;
+      --surface-1:#1a1a19; --page:#0d0d0d;
+      --ink-1:#ffffff; --ink-2:#c3c2b7; --ink-3:#898781;
+      --grid:#2c2c2a; --axis:#383835; --border:rgba(255,255,255,.10);
+      --s1:#3987e5; --s2:#199e70; --s3:#c98500; --s4:#008300;
+      --s5:#9085e9; --s6:#e66767; --s7:#d55181; --s8:#d95926;
+    }
+  }
+  :root[data-theme="dark"] .viz-root{
+    color-scheme: dark;
+    --surface-1:#1a1a19; --page:#0d0d0d;
+    --ink-1:#ffffff; --ink-2:#c3c2b7; --ink-3:#898781;
+    --grid:#2c2c2a; --axis:#383835; --border:rgba(255,255,255,.10);
+    --s1:#3987e5; --s2:#199e70; --s3:#c98500; --s4:#008300;
+    --s5:#9085e9; --s6:#e66767; --s7:#d55181; --s8:#d95926;
+  }
+  .viz-root *{box-sizing:border-box}
+  .wrap{max-width:1100px;margin:0 auto;padding:20px 16px 60px}
+  header.top{display:flex;flex-wrap:wrap;gap:12px;align-items:baseline;justify-content:space-between;margin-bottom:6px}
+  header.top h1{font-size:1.35rem;margin:0}
+  header.top .sub{color:var(--ink-3);font-size:.8rem}
+  .selrow{display:flex;gap:10px;align-items:center;margin:10px 0 14px;flex-wrap:wrap}
+  .selrow label{font-size:.85rem;color:var(--ink-2)}
+  select{font:inherit;padding:7px 10px;border:1px solid var(--axis);border-radius:8px;background:var(--surface-1);color:var(--ink-1);min-width:200px}
+  .toprow{display:grid;grid-template-columns:400px 1fr;gap:14px;margin-bottom:14px}
+  @media(max-width:900px){.toprow{grid-template-columns:1fr}}
+  .tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+  .tiles6{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
+  @media(max-width:560px){.tiles,.tiles6{grid-template-columns:1fr 1fr}}
+  .tile{background:var(--surface-1);border:1px solid var(--border);border-radius:10px;padding:11px 13px;position:relative}
+  .tile .lbl{font-size:.68rem;color:var(--ink-3);text-transform:uppercase;letter-spacing:.04em}
+  .tile .val{font-size:1.35rem;font-weight:650;margin-top:2px}
+  .tile .cmp{font-size:.7rem;color:var(--ink-2);margin-top:2px}
+  .rankb{display:inline-block;font-size:.66rem;font-weight:600;border-radius:99px;padding:1px 8px;margin-top:5px;background:var(--grid);color:var(--ink-2)}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:840px){.grid2{grid-template-columns:1fr}}
+  .card{background:var(--surface-1);border:1px solid var(--border);border-radius:10px;padding:14px 16px;margin-bottom:14px;overflow-x:auto}
+  .card h2{font-size:.95rem;margin:0 0 2px}
+  .card h3{font-size:.82rem;margin:14px 0 2px;color:var(--ink-2)}
+  .card .note{font-size:.72rem;color:var(--ink-3);margin:0 0 10px}
+  svg text{font-family:inherit}
+  .legend{display:flex;flex-wrap:wrap;gap:12px;font-size:.75rem;color:var(--ink-2);margin:6px 0 4px}
+  .legend .it{display:flex;align-items:center;gap:5px}
+  .legend .sw{width:10px;height:10px;border-radius:3px;display:inline-block}
+  .legend .delta{color:var(--ink-3);font-size:.68rem}
+  .tt{position:fixed;pointer-events:none;background:var(--surface-1);border:1px solid var(--axis);border-radius:8px;padding:7px 10px;font-size:.75rem;color:var(--ink-1);box-shadow:0 4px 14px rgba(0,0,0,.18);z-index:50;display:none;max-width:270px}
+  details.tbl{margin-top:8px;font-size:.75rem}
+  details.tbl summary{color:var(--ink-3);cursor:pointer}
+  details.tbl table{border-collapse:collapse;margin-top:6px;width:100%}
+  details.tbl th,details.tbl td{border:1px solid var(--grid);padding:3px 7px;text-align:right;font-variant-numeric:tabular-nums}
+  details.tbl th:first-child,details.tbl td:first-child{text-align:left}
+  footer.f{color:var(--ink-3);font-size:.7rem;margin-top:26px;line-height:1.5}
+  .pill{display:inline-block;font-size:.68rem;border:1px solid var(--axis);border-radius:99px;padding:2px 9px;color:var(--ink-2);margin-left:6px;vertical-align:middle}
+  .toggle{display:inline-flex;border:1px solid var(--axis);border-radius:8px;overflow:hidden;font-size:.75rem}
+  .toggle button{font:inherit;border:0;background:transparent;color:var(--ink-2);padding:5px 12px;cursor:pointer}
+  .toggle button.on{background:var(--s1);color:#fff}
+  #mapa path{cursor:pointer;transition:opacity .1s}
+  #mapa path:hover{opacity:.75}
+  .maplegend{display:flex;align-items:center;gap:6px;font-size:.68rem;color:var(--ink-3);margin-top:6px}
+  .maplegend .bar{height:8px;flex:1;border-radius:4px;background:linear-gradient(90deg,var(--seq-100),var(--seq-400),var(--seq-700))}
+</style>
+
+<div class="viz-root">
+<div class="wrap">
+  <header class="top">
+    <h1>Ficha Municipal — Valle del Cauca <span class="pill">DEMO</span></h1>
+    <div class="sub">Big Data Valle · generado <span id="gen"></span></div>
+  </header>
+
+  <div class="selrow">
+    <label for="mun">Municipio</label>
+    <select id="mun"></select>
+  </div>
+
+  <div class="toprow">
+    <div class="card" style="margin:0">
+      <h2>Mapa del Valle</h2>
+      <p class="note">Coloreado por el indicador elegido · clic en un municipio para verlo</p>
+      <div class="selrow" style="margin:4px 0 8px"><select id="mapind" style="min-width:170px"></select></div>
+      <div id="mapa"></div>
+      <div class="maplegend"><span id="mapmin"></span><span class="bar"></span><span id="mapmax"></span></div>
+    </div>
+    <div>
+      <div class="tiles" id="tiles"></div>
+      <div class="tiles6" id="indices"></div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h2>Pirámide poblacional (Censo 2018)</h2>
+      <p class="note">% del total censado por grupo quinquenal de edad · DANE CNPV 2018</p>
+      <div class="legend"><span class="it"><span class="sw" style="background:var(--s1)"></span>Hombres</span><span class="it"><span class="sw" style="background:var(--s2)"></span>Mujeres</span></div>
+      <div id="piramide"></div>
+    </div>
+    <div class="card">
+      <h2>Viviendas por estrato declarado</h2>
+      <p class="note">% de viviendas, autodeclarado en el censo · DANE CNPV 2018</p>
+      <div id="estrato"></div>
+      <h2 style="margin-top:16px">Privaciones IPM más frecuentes</h2>
+      <p class="note">% de hogares con la privación · DANE, IPM censal 2018</p>
+      <div id="privaciones"></div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h2>Hogares, servicios y migración</h2>
+      <p class="note">DANE CNPV 2018 · % sobre el total del municipio</p>
+      <h3>¿Dónde nació la población?</h3>
+      <div id="migracion"></div>
+      <h3>Jefatura de hogar</h3>
+      <div id="jefatura"></div>
+    </div>
+    <div class="card">
+      <h2>Calidad de servicios de la vivienda</h2>
+      <p class="note">DANE CNPV 2018 · principales categorías</p>
+      <h3>Fuente de agua para consumo</h3>
+      <div id="agua"></div>
+      <h3>Servicio sanitario</h3>
+      <div id="sanitario"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Seguridad: incidentes por año</h2>
+    <p class="note">Casos registrados por la Policía Nacional (SIEDCO) y fuentes de Cali · la serie "Comparendo" solo existe para Cali · pasa el cursor sobre el gráfico</p>
+    <div class="selrow" style="margin:4px 0 8px">
+      <span class="toggle" id="segmodo"><button data-m="casos" class="on">Casos</button><button data-m="tasa">Tasa por 100 mil hab.</button></span>
+    </div>
+    <div class="legend" id="segleg"></div>
+    <div id="seguridad"></div>
+    <details class="tbl"><summary>Ver tabla de datos</summary><div id="segtabla"></div></details>
+  </div>
+
+  <div class="card">
+    <h2>El municipio en el contexto del Valle</h2>
+    <p class="note">Cada punto es un municipio (tamaño = población) · eje X: pobreza multidimensional (IPM 2018) · clic en un punto para cambiar de municipio</p>
+    <div class="selrow" style="margin:4px 0 8px">
+      <label for="scy">Eje Y</label><select id="scy" style="min-width:220px"></select>
+    </div>
+    <div id="scatter"></div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h2>Contratación pública por año</h2>
+      <p class="note">Valor total contratado (SECOP) · miles de millones COP</p>
+      <div id="contratos"></div>
+      <details class="tbl"><summary>Ver tabla de datos</summary><div id="contabla"></div></details>
+    </div>
+    <div class="card">
+      <h2>Top sectores de contratación</h2>
+      <p class="note">Por valor acumulado 2016-2026 (excluye "No aplica")</p>
+      <div id="sectores"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Resultados electorales</h2>
+    <p class="note">Escrutinio oficial (Registraduría), agregado del municipio</p>
+    <div class="selrow"><label for="ele">Elección</label><select id="ele"></select></div>
+    <div id="electoral"></div>
+  </div>
+
+  <footer class="f">
+    <b>Fuentes:</b> <span id="fuentes"></span><br>
+    Producto demostrativo construido sobre la base de datos geoespacial Big Data Valle del Cauca
+    (PostgreSQL/PostGIS, 39 tablas, +5,4 millones de registros integrados). Las cifras de seguridad son
+    casos registrados; las tasas se calculan sobre población censada 2018. Los índices demográficos se
+    derivan de la estructura por edad del censo: envejecimiento = personas 65+ por cada 100 menores de 15;
+    dependencia = (menores de 15 + 65+) por cada 100 personas de 15-64; masculinidad = hombres por cada
+    100 mujeres. "Puesto N de 42" ordena siempre de mayor a menor valor del indicador.
+  </footer>
+</div>
+<div class="tt" id="tt"></div>
+</div>
+
+<script id="datos" type="application/json">__DATOS__</script>
+<script>
+const D = JSON.parse(document.getElementById('datos').textContent);
+const $ = id => document.getElementById(id);
+const fmt = new Intl.NumberFormat('es-CO');
+const fmt1 = new Intl.NumberFormat('es-CO',{maximumFractionDigits:1});
+const SERIES = ['--s1','--s2','--s3','--s4','--s5','--s6','--s7','--s8'];
+const col = v => `var(${v})`;
+const tt = $('tt');
+function showTT(html, ev){ tt.innerHTML = html; tt.style.display='block';
+  const x = Math.min(ev.clientX+14, innerWidth-290), y = Math.min(ev.clientY+12, innerHeight-110);
+  tt.style.left=x+'px'; tt.style.top=y+'px'; }
+function hideTT(){ tt.style.display='none'; }
+
+$('gen').textContent = D.generado;
+$('fuentes').textContent = D.nota_fuentes;
+let COD = '76001';
+
+const MUNS = Object.entries(D.municipios).sort((a,b)=>a[1].nombre.localeCompare(b[1].nombre));
+const sel = $('mun');
+for(const [cod,m] of MUNS){ const o=document.createElement('option'); o.value=cod; o.textContent=m.nombre; sel.appendChild(o); }
+sel.value = COD;
+sel.addEventListener('change', ()=>{ COD=sel.value; render(); });
+
+function svgEl(w,h){ const s=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  s.setAttribute('viewBox',`0 0 ${w} ${h}`); s.setAttribute('width','100%'); s.style.display='block'; return s; }
+function el(n,attrs){ const e=document.createElementNS('http://www.w3.org/2000/svg',n);
+  for(const k in attrs) e.setAttribute(k,attrs[k]); return e; }
+function rango(m, clave){ const r=(m.rank||{})[clave]; return r?`puesto ${r[0]} de ${r[1]}`:''; }
+
+// ================= CHOROPLETH =================
+const INDICADORES_MAPA = [
+  ['ipm','IPM — pobreza multidimensional (%)', m=>(m.ipm||{}).total],
+  ['nbi','NBI — necesidades básicas (%)', m=>m.nbi],
+  ['alfabetismo','Alfabetismo (%)', m=>m.alfabetismo],
+  ['tasa_hurto',`Tasa hurto a personas ${D.anio_tasa} (x100k)`, m=>m.tasas_2024['Hurto a personas']],
+  ['tasa_vif',`Tasa violencia intrafamiliar ${D.anio_tasa} (x100k)`, m=>m.tasas_2024['Violencia intrafamiliar']],
+  ['tasa_lesiones',`Tasa lesiones personales ${D.anio_tasa} (x100k)`, m=>m.tasas_2024['Lesiones personales']],
+];
+const mapSel = $('mapind');
+INDICADORES_MAPA.forEach(([k,lab],i)=>{const o=document.createElement('option');o.value=i;o.textContent=lab;mapSel.appendChild(o);});
+mapSel.addEventListener('change', dibujarMapa);
+
+const RAMPA_MAPA=['--seq-100','--seq-200','--seq-300','--seq-400','--seq-500','--seq-600','--seq-700'];
+let mapPaths = {};
+function proyector(){
+  // bbox de todas las geometrias -> ajuste lineal al viewBox (equirectangular;
+  // a ~4 grados de latitud la distorsion es despreciable para un mapa indice)
+  let minx=1e9,miny=1e9,maxx=-1e9,maxy=-1e9;
+  const eachCoord=(g,fn)=>{
+    const polys = g.type==='Polygon' ? [g.coordinates] : g.coordinates;
+    polys.forEach(p=>p.forEach(ring=>ring.forEach(([x,y])=>fn(x,y))));
+  };
+  Object.values(D.geo).forEach(g=>eachCoord(g,(x,y)=>{minx=Math.min(minx,x);maxx=Math.max(maxx,x);miny=Math.min(miny,y);maxy=Math.max(maxy,y);}));
+  const W=360,H=440,pad=8;
+  const sc=Math.min((W-2*pad)/(maxx-minx),(H-2*pad)/(maxy-miny));
+  return {W,H,px:x=>pad+(x-minx)*sc, py:y=>H-pad-(y-miny)*sc};
+}
+const PROJ = proyector();
+function pathDe(g){
+  const polys = g.type==='Polygon' ? [g.coordinates] : g.coordinates;
+  return polys.map(p=>p.map(ring=>
+    ring.map(([x,y],i)=>`${i?'L':'M'}${PROJ.px(x).toFixed(1)},${PROJ.py(y).toFixed(1)}`).join('')+'Z'
+  ).join('')).join('');
+}
+function dibujarMapa(){
+  const [clave,label,getter]=INDICADORES_MAPA[mapSel.value||0];
+  const box=$('mapa'); box.innerHTML=''; mapPaths={};
+  const vals=Object.entries(D.municipios).map(([c,m])=>[c,getter(m)]).filter(([c,v])=>v!=null);
+  const vmin=Math.min(...vals.map(v=>v[1])), vmax=Math.max(...vals.map(v=>v[1]));
+  $('mapmin').textContent=fmt1.format(vmin); $('mapmax').textContent=fmt1.format(vmax);
+  const paso=v=>RAMPA_MAPA[Math.min(6,Math.floor((v-vmin)/(vmax-vmin+1e-9)*7))];
+  const svg=svgEl(PROJ.W,PROJ.H);
+  for(const [c,g] of Object.entries(D.geo)){
+    const m=D.municipios[c]; const v=getter(m);
+    const p=el('path',{d:pathDe(g),fill:v!=null?col(paso(v)):'var(--grid)',stroke:'var(--surface-1)','stroke-width':1});
+    p.addEventListener('mousemove',ev=>showTT(`<b>${m.nombre}</b><br>${label}: <b>${v!=null?fmt1.format(v):'sin dato'}</b><br><span style="color:var(--ink-3)">${rango(m,clave)}</span>`,ev));
+    p.addEventListener('mouseleave',hideTT);
+    p.addEventListener('click',()=>{ COD=c; sel.value=c; render(); });
+    svg.appendChild(p); mapPaths[c]=p;
+  }
+  resaltarMapa();
+  box.appendChild(svg);
+}
+function resaltarMapa(){
+  for(const [c,p] of Object.entries(mapPaths)){
+    p.setAttribute('stroke', c===COD ? 'var(--ink-1)' : 'var(--surface-1)');
+    p.setAttribute('stroke-width', c===COD ? 2 : 1);
+    if(c===COD) p.parentNode.appendChild(p); // traer al frente
+  }
+}
+
+// ================= TILES =================
+function tiles(m){
+  const t=[
+    ['Población (Censo 2018)', m.poblacion_2018?fmt.format(m.poblacion_2018):'—', `Valle: ${fmt.format(D.valle.poblacion_2018)}`, rango(m,'poblacion_2018')],
+    ['Pobreza NBI', m.nbi!=null?fmt1.format(m.nbi)+' %':'—', `Valle: ${fmt1.format(D.valle.nbi)} %`, rango(m,'nbi')],
+    ['Pobreza multidimensional (IPM)', m.ipm&&m.ipm.total!=null?fmt1.format(m.ipm.total)+' %':'—', m.ipm&&m.ipm.resto!=null?`Rural: ${fmt1.format(m.ipm.resto)} % · Valle: ${fmt1.format(D.valle.ipm)} %`:`Valle: ${fmt1.format(D.valle.ipm)} %`, rango(m,'ipm')],
+    ['Alfabetismo', m.alfabetismo!=null?fmt1.format(m.alfabetismo)+' %':'—', `Valle: ${fmt1.format(D.valle.alfabetismo)} %`, rango(m,'alfabetismo')],
+  ];
+  $('tiles').innerHTML = t.map(([l,v,c,r])=>`<div class="tile"><div class="lbl">${l}</div><div class="val">${v}</div><div class="cmp">${c}</div>${r?`<span class="rankb">${r}</span>`:''}</div>`).join('');
+  const ix=m.indices||{};
+  const t2=[
+    ['Índice de envejecimiento', ix.envejecimiento, 'personas 65+ por cada 100 menores de 15', rango(m,'envejecimiento')],
+    ['Razón de dependencia', ix.dependencia, 'dependientes por cada 100 en edad de trabajar', ''],
+    ['Razón de masculinidad', ix.masculinidad, 'hombres por cada 100 mujeres', ''],
+  ];
+  $('indices').innerHTML = t2.map(([l,v,c,r])=>`<div class="tile"><div class="lbl">${l}</div><div class="val">${v!=null?fmt1.format(v):'—'}</div><div class="cmp">${c}</div>${r?`<span class="rankb">${r}</span>`:''}</div>`).join('');
+}
+
+// ================= PIRAMIDE =================
+function piramide(m){
+  const box=$('piramide'); box.innerHTML='';
+  const h=m.piramide.hombres||{}, f=m.piramide.mujeres||{};
+  const grupos=[...new Set([...Object.keys(h),...Object.keys(f)])];
+  // piramide clasica: mayores arriba, jovenes abajo. OJO: parseInt('0-4')
+  // es 0 y con "||99" se iria al final — por eso isNaN explicito.
+  const n=s=>{ const v=parseInt(s); return Number.isNaN(v)?999:v; };
+  grupos.sort((a,b)=>n(b)-n(a));
+  const W=480, rowH=17, pad=44, H=grupos.length*rowH+30;
+  const maxv=Math.max(...grupos.flatMap(g=>[h[g]||0,f[g]||0]),1);
+  const svg=svgEl(W,H); const cx=W/2, half=cx-pad-6;
+  grupos.forEach((g,i)=>{
+    const y=10+i*rowH;
+    const vh=h[g]||0, vf=f[g]||0;
+    const wh=vh/maxv*half, wf=vf/maxv*half;
+    const bh=el('rect',{x:cx-6-wh,y,width:Math.max(wh,.5),height:rowH-4,rx:2,fill:col('--s1')});
+    const bf=el('rect',{x:cx+6,y,width:Math.max(wf,.5),height:rowH-4,rx:2,fill:col('--s2')});
+    for(const [b,sexo,v] of [[bh,'Hombres',vh],[bf,'Mujeres',vf]]){
+      b.addEventListener('mousemove',ev=>showTT(`<b>${g} años</b><br>${sexo}: ${fmt1.format(v)} % del total censado`,ev));
+      b.addEventListener('mouseleave',hideTT);
+    }
+    svg.appendChild(bh); svg.appendChild(bf);
+    const lab=el('text',{x:cx,y:y+rowH-7,'text-anchor':'middle','font-size':9,fill:'var(--ink-3)'});
+    lab.textContent=g; svg.appendChild(lab);
+  });
+  const ax=el('line',{x1:pad,y1:H-16,x2:W-pad,y2:H-16,stroke:'var(--axis)','stroke-width':1}); svg.appendChild(ax);
+  const t1=el('text',{x:pad,y:H-4,'font-size':9,fill:'var(--ink-3)'}); t1.textContent=fmt1.format(maxv)+' %';
+  const t2=el('text',{x:W-pad,y:H-4,'font-size':9,fill:'var(--ink-3)','text-anchor':'end'}); t2.textContent=fmt1.format(maxv)+' %';
+  svg.appendChild(t1); svg.appendChild(t2);
+  box.appendChild(svg);
+}
+
+// ================= BARRAS HORIZONTALES =================
+function hbars(box, items, colorFn, unidad, notaVacio, labW){
+  if(typeof box==='string') box=$(box);
+  box.innerHTML='';
+  if(!items.length){ box.innerHTML=`<p class="note">${notaVacio||'Sin datos para este municipio.'}</p>`; return; }
+  const W=480, rowH=24; labW=labW||200; const H=items.length*rowH+6;
+  const maxv=Math.max(...items.map(i=>i[1]),1);
+  const svg=svgEl(W,H);
+  items.forEach(([lab,v,extra],i)=>{
+    const y=3+i*rowH, bw=Math.max(v/maxv*(W-labW-58),1);
+    const r=el('rect',{x:labW,y,width:bw,height:rowH-8,rx:3,fill:colorFn(i,lab)});
+    r.addEventListener('mousemove',ev=>showTT(`<b>${lab}</b><br>${extra||fmt1.format(v)+' '+unidad}`,ev));
+    r.addEventListener('mouseleave',hideTT);
+    svg.appendChild(r);
+    const t=el('text',{x:labW-6,y:y+rowH-13,'text-anchor':'end','font-size':10,fill:'var(--ink-2)'});
+    t.textContent = lab.length>32 ? lab.slice(0,31)+'…' : lab; svg.appendChild(t);
+    const val=el('text',{x:labW+bw+5,y:y+rowH-13,'font-size':10,fill:'var(--ink-1)'});
+    val.textContent = fmt1.format(v)+(unidad?' '+unidad:''); svg.appendChild(val);
+  });
+  box.appendChild(svg);
+}
+
+const RAMPA=['--seq-250','--seq-300','--seq-350','--seq-400','--seq-450','--seq-500','--seq-550','--seq-600'];
+function estrato(m){
+  const orden=['Estrato 0','Estrato 1','Estrato 2','Estrato 3','Estrato 4','Estrato 5','Estrato 6','No sabe - No Informa'];
+  const items=orden.filter(k=>m.estrato[k]!=null).map(k=>[k,m.estrato[k]]);
+  hbars('estrato', items, (i,lab)=>lab.startsWith('No sabe')?'var(--ink-3)':col(RAMPA[Math.min(i,7)]), '%');
+}
+function privaciones(m){
+  hbars('privaciones', (m.privaciones||[]).slice(0,6).map(p=>[p[0],p[1]]), ()=>col('--s1'), '%');
+}
+function topDict(d, n){
+  return Object.entries(d||{}).sort((a,b)=>b[1]-a[1]).slice(0,n).map(([k,v])=>[k,v]);
+}
+function hogares(m){
+  hbars('migracion', topDict(m.migracion,4), ()=>col('--s5'), '%');
+  hbars('jefatura', topDict(m.jefatura,2), i=>col(i?'--s2':'--s1'), '%');
+  hbars('agua', topDict(m.agua,4), ()=>col('--s2'), '%');
+  hbars('sanitario', topDict(m.sanitario,4), ()=>col('--s2'), '%');
+}
+
+// ================= SEGURIDAD =================
+let SEGMODO='casos';
+$('segmodo').addEventListener('click',ev=>{
+  const b=ev.target.closest('button'); if(!b) return;
+  SEGMODO=b.dataset.m;
+  $('segmodo').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));
+  seguridad(D.municipios[COD]);
+});
+function delta(vals){
+  // variacion % del ultimo anio completo vs el anterior (2024 vs 2023)
+  const n=vals.length, a=vals[n-2], b=vals[n-3];
+  if(!b) return '';
+  const d=(a-b)/b*100;
+  return `${d>0?'+':''}${fmt1.format(d)}% en ${D.anio_tasa}`;
+}
+function seguridad(m){
+  const box=$('seguridad'); box.innerHTML=''; $('segleg').innerHTML='';
+  const anios=m.seguridad.anios;
+  const pob=m.poblacion_2018;
+  const factor = SEGMODO==='tasa' && pob ? 100000/pob : 1;
+  const unidad = SEGMODO==='tasa' ? ' /100k' : '';
+  const entries=Object.entries(m.seguridad.series)
+    .map(([k,v])=>[k,v.map(x=>(x||0)*factor)])
+    .sort((a,b)=>b[1].reduce((s,x)=>s+x,0)-a[1].reduce((s,x)=>s+x,0)).slice(0,5);
+  if(!entries.length){ box.innerHTML='<p class="note">Sin datos de seguridad.</p>'; return; }
+  const W=980,H=260,padL=56,padR=14,padT=10,padB=26;
+  const maxv=Math.max(...entries.flatMap(e=>e[1]),1);
+  const X=i=>padL+i*(W-padL-padR)/(anios.length-1);
+  const Y=v=>padT+(1-v/maxv)*(H-padT-padB);
+  const svg=svgEl(W,H);
+  for(let g=0; g<=4; g++){ const v=maxv*g/4, y=Y(v);
+    svg.appendChild(el('line',{x1:padL,y1:y,x2:W-padR,y2:y,stroke:'var(--grid)','stroke-width':1}));
+    const t=el('text',{x:padL-6,y:y+3,'text-anchor':'end','font-size':10,fill:'var(--ink-3)'});
+    t.textContent=fmt.format(Math.round(v)); svg.appendChild(t); }
+  anios.forEach((a,i)=>{ if(a%2==0){ const t=el('text',{x:X(i),y:H-8,'text-anchor':'middle','font-size':10,fill:'var(--ink-3)'}); t.textContent=a; svg.appendChild(t);} });
+  entries.forEach(([nombre,vals],si)=>{
+    const d=vals.map((v,i)=>`${i?'L':'M'}${X(i)},${Y(v)}`).join('');
+    svg.appendChild(el('path',{d,fill:'none',stroke:col(SERIES[si]),'stroke-width':2,'stroke-linejoin':'round'}));
+    $('segleg').insertAdjacentHTML('beforeend',`<span class="it"><span class="sw" style="background:${col(SERIES[si])}"></span>${nombre} <span class="delta">${delta(m.seguridad.series[nombre].map(x=>x||0))}</span></span>`);
+  });
+  const guide=el('line',{x1:0,y1:padT,x2:0,y2:H-padB,stroke:'var(--axis)','stroke-width':1,opacity:0});
+  svg.appendChild(guide);
+  const cap=el('rect',{x:padL,y:padT,width:W-padL-padR,height:H-padT-padB,fill:'transparent'});
+  cap.addEventListener('mousemove',ev=>{
+    const r=svg.getBoundingClientRect(); const px=(ev.clientX-r.left)*W/r.width;
+    let bi=0,bd=1e9; anios.forEach((a,i)=>{const d=Math.abs(X(i)-px); if(d<bd){bd=d;bi=i;}});
+    guide.setAttribute('x1',X(bi)); guide.setAttribute('x2',X(bi)); guide.setAttribute('opacity',1);
+    const filas=entries.map(([n,v],si)=>`<span style="color:${col(SERIES[si])}">●</span> ${n}: <b>${fmt1.format(v[bi])}${unidad}</b>`).join('<br>');
+    showTT(`<b>${anios[bi]}</b><br>${filas}`,ev);
+  });
+  cap.addEventListener('mouseleave',()=>{guide.setAttribute('opacity',0);hideTT();});
+  svg.appendChild(cap);
+  box.appendChild(svg);
+  let th='<tr><th>Año</th>'+entries.map(e=>`<th>${e[0]}${unidad}</th>`).join('')+'</tr>';
+  let rows=anios.map((a,i)=>`<tr><td>${a}</td>`+entries.map(e=>`<td>${fmt1.format(e[1][i])}</td>`).join('')+'</tr>').join('');
+  $('segtabla').innerHTML=`<table>${th}${rows}</table>`;
+}
+
+// ================= SCATTER 42 MUNICIPIOS =================
+const EJES_Y = [
+  ['Tasa hurto a personas (x100k)', m=>m.tasas_2024['Hurto a personas']],
+  ['Tasa violencia intrafamiliar (x100k)', m=>m.tasas_2024['Violencia intrafamiliar']],
+  ['Tasa lesiones personales (x100k)', m=>m.tasas_2024['Lesiones personales']],
+  ['Alfabetismo (%)', m=>m.alfabetismo],
+  ['Índice de envejecimiento', m=>(m.indices||{}).envejecimiento],
+];
+const scySel=$('scy');
+EJES_Y.forEach(([lab],i)=>{const o=document.createElement('option');o.value=i;o.textContent=lab;scySel.appendChild(o);});
+scySel.addEventListener('change',()=>scatter());
+function scatter(){
+  const [ylab,gy]=EJES_Y[scySel.value||0];
+  const box=$('scatter'); box.innerHTML='';
+  const pts=Object.entries(D.municipios)
+    .map(([c,m])=>({c, n:m.nombre, x:(m.ipm||{}).total, y:gy(m), p:m.poblacion_2018||0}))
+    .filter(p=>p.x!=null&&p.y!=null);
+  const W=980,H=300,padL=56,padR=16,padT=12,padB=34;
+  const xmin=Math.min(...pts.map(p=>p.x)), xmax=Math.max(...pts.map(p=>p.x));
+  const ymin=Math.min(...pts.map(p=>p.y)), ymax=Math.max(...pts.map(p=>p.y));
+  const X=v=>padL+(v-xmin)/(xmax-xmin+1e-9)*(W-padL-padR);
+  const Y=v=>padT+(1-(v-ymin)/(ymax-ymin+1e-9))*(H-padT-padB);
+  const R=p=>4+Math.sqrt(p/2.2e6)*18;
+  const svg=svgEl(W,H);
+  for(let g=0;g<=4;g++){
+    const vy=ymin+(ymax-ymin)*g/4, y=Y(vy);
+    svg.appendChild(el('line',{x1:padL,y1:y,x2:W-padR,y2:y,stroke:'var(--grid)','stroke-width':1}));
+    const t=el('text',{x:padL-6,y:y+3,'text-anchor':'end','font-size':10,fill:'var(--ink-3)'}); t.textContent=fmt1.format(vy); svg.appendChild(t);
+    const vx=xmin+(xmax-xmin)*g/4;
+    const tx=el('text',{x:X(vx),y:H-14,'text-anchor':'middle','font-size':10,fill:'var(--ink-3)'}); tx.textContent=fmt1.format(vx); svg.appendChild(tx);
+  }
+  const xt=el('text',{x:(padL+W-padR)/2,y:H-2,'text-anchor':'middle','font-size':10,fill:'var(--ink-2)'});
+  xt.textContent='IPM (% de hogares en pobreza multidimensional)'; svg.appendChild(xt);
+  // primero los no seleccionados, el seleccionado al final (encima)
+  pts.sort((a,b)=>(a.c===COD)-(b.c===COD));
+  pts.forEach(p=>{
+    const sel_=p.c===COD;
+    const c=el('circle',{cx:X(p.x),cy:Y(p.y),r:R(p.p),
+      fill:sel_?col('--s6'):col('--s1'),'fill-opacity':sel_?0.9:0.45,
+      stroke:'var(--surface-1)','stroke-width':1.5,cursor:'pointer'});
+    c.addEventListener('mousemove',ev=>showTT(`<b>${p.n}</b><br>IPM: ${fmt1.format(p.x)} %<br>${ylab}: <b>${fmt1.format(p.y)}</b><br>Población: ${fmt.format(p.p)}`,ev));
+    c.addEventListener('mouseleave',hideTT);
+    c.addEventListener('click',()=>{ COD=p.c; sel.value=p.c; render(); });
+    svg.appendChild(c);
+    if(sel_){
+      const t=el('text',{x:X(p.x),y:Y(p.y)-R(p.p)-5,'text-anchor':'middle','font-size':11,'font-weight':600,fill:'var(--ink-1)'});
+      t.textContent=p.n; svg.appendChild(t);
+    }
+  });
+  box.appendChild(svg);
+}
+
+// ================= CONTRATOS =================
+function contratos(m){
+  const box=$('contratos'); box.innerHTML='';
+  const c=m.contratos;
+  if(!c.anios.length){ box.innerHTML='<p class="note">Sin contratos registrados.</p>'; $('contabla').innerHTML=''; return; }
+  const W=480,H=200,padL=56,padR=8,padT=8,padB=24;
+  const vals=c.valor.map(v=>(v||0)/1e9);
+  const maxv=Math.max(...vals,1);
+  const bw=(W-padL-padR)/c.anios.length;
+  const svg=svgEl(W,H);
+  for(let g=0;g<=3;g++){ const v=maxv*g/3, y=padT+(1-v/maxv)*(H-padT-padB);
+    svg.appendChild(el('line',{x1:padL,y1:y,x2:W-padR,y2:y,stroke:'var(--grid)','stroke-width':1}));
+    const t=el('text',{x:padL-5,y:y+3,'text-anchor':'end','font-size':9,fill:'var(--ink-3)'});
+    t.textContent=fmt.format(Math.round(v)); svg.appendChild(t);}
+  c.anios.forEach((a,i)=>{
+    const v=vals[i], h=Math.max(v/maxv*(H-padT-padB),1), y=H-padB-h;
+    const r=el('rect',{x:padL+i*bw+2,y,width:bw-4,height:h,rx:3,fill:col('--s1')});
+    r.addEventListener('mousemove',ev=>showTT(`<b>${a}</b><br>${fmt.format(c.cantidad[i])} contratos<br>$ ${fmt1.format(v)} mil millones`,ev));
+    r.addEventListener('mouseleave',hideTT);
+    svg.appendChild(r);
+    if(i%2==0){const t=el('text',{x:padL+i*bw+bw/2,y:H-8,'text-anchor':'middle','font-size':9,fill:'var(--ink-3)'});t.textContent=a;svg.appendChild(t);}
+  });
+  box.appendChild(svg);
+  $('contabla').innerHTML='<table><tr><th>Año</th><th>Contratos</th><th>Valor (COP)</th></tr>'+
+    c.anios.map((a,i)=>`<tr><td>${a}</td><td>${fmt.format(c.cantidad[i])}</td><td>${fmt.format(Math.round(c.valor[i]||0))}</td></tr>`).join('')+'</table>';
+}
+function sectores(m){
+  const items=(m.contratos_sectores||[]).map(s=>[s[0],s[2]/1e9,`${fmt.format(s[1])} contratos · $ ${fmt1.format(s[2]/1e9)} mil millones`]);
+  hbars('sectores', items, ()=>col('--s2'), 'mm', 'Sin sectores clasificados.');
+}
+
+// ================= ELECTORAL =================
+function electoral(m){
+  const seli=$('ele'); seli.innerHTML='';
+  (m.elecciones||[]).forEach((e,i)=>{const o=document.createElement('option');o.value=i;o.textContent=e.nombre;seli.appendChild(o);});
+  const dibujar=()=>{
+    const e=(m.elecciones||[])[seli.value||0];
+    const box=$('electoral');
+    if(!e){ box.innerHTML='<p class="note">Sin resultados para este municipio.</p>'; return; }
+    const items=e.resultados.map(r=>[r[0], r[3]||0, `${r[1]||'—'}<br>${fmt.format(r[2])} votos (${fmt1.format(r[3]||0)} %)`]);
+    hbars(box, items, i=>col(SERIES[i%8]), '%');
+    const esp=Object.entries(e.especiales||{}).map(([k,v])=>`${k.replace('_',' ')}: ${fmt.format(v)}`).join(' · ');
+    box.insertAdjacentHTML('beforeend',`<p class="note">Total votos del municipio: <b>${fmt.format(e.total_votos)}</b>${esp?' · '+esp:''}</p>`);
+  };
+  seli.onchange=dibujar; dibujar();
+}
+
+function render(){
+  const m=D.municipios[COD];
+  tiles(m); piramide(m); estrato(m); privaciones(m); hogares(m);
+  seguridad(m); scatter(); contratos(m); sectores(m); electoral(m);
+  resaltarMapa();
+}
+dibujarMapa();
+render();
+</script>
